@@ -23,6 +23,7 @@ class TransaksiController extends Controller
         $request->validate([
             'items' => 'required|array',
             'items.*' => 'required|integer|min:0',
+            'jumlah' => 'required|integer|min:1',
             'metode_pembayaran' => 'required|in:Tunai,QRIS',
         ]);
 
@@ -35,18 +36,21 @@ class TransaksiController extends Controller
             ])->withInput();
         }
 
-        DB::transaction(function () use ($items, $request) {
+        $porsi = (int) $request->input('jumlah', 1);
+
+        DB::transaction(function () use ($items, $request, $porsi) {
             $kodePesanan = 'ORD-' . strtoupper(Str::random(8));
 
-            foreach ($items as $menuId => $jumlah) {
+            foreach ($items as $menuId => $jumlahItem) {
                 $menu = Menu::findOrFail($menuId);
+                $jumlahAkhir = (int) $jumlahItem * $porsi;
 
                 Transaksi::create([
                     'kode_pesanan' => $kodePesanan,
                     'nama_menu' => $menu->nama_menu,
-                    'jumlah' => $jumlah,
+                    'jumlah' => $jumlahAkhir,
                     'harga_satuan' => $menu->harga,
-                    'total_harga' => $menu->harga * $jumlah,
+                    'total_harga' => $menu->harga * $jumlahAkhir,
                     'tanggal_transaksi' => now()->toDateString(),
                     'waktu_transaksi' => now(),
                     'metode_pembayaran' => $request->metode_pembayaran,
