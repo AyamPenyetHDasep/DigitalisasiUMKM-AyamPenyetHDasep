@@ -20,7 +20,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-    // Halaman transaksi (buatan temanmu)
+    // Halaman transaksi
     Route::get('/transaksi', [TransaksiController::class, 'index'])->name('transaksi.index');
     Route::post('/transaksi', [TransaksiController::class, 'simpan'])->name('transaksi.simpan');
 });
